@@ -1,35 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="app.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="app.css" />
+
     <title>Tic-Tac-Toe Game</title>
-</head>
-<body>
+  </head>
+
+  <body>
     <div class="msg-container hide">
+      <div class="result-card">
+        <div class="result-icon">🏆</div>
+
         <p id="msg">Winner</p>
+
         <button class="new-button">New Game</button>
+      </div>
     </div>
+
     <main>
+      <div class="game-header">
         <h1>Tic Tac Toe</h1>
-        <div class="container">
-            <div class="game">
-            <button class="cell" data-index="0"></button>
-            <button class="cell" data-index="1"></button>
-            <button class="cell" data-index="2"></button>
-            <button class="cell" data-index="3"></button>
-            <button class="cell" data-index="4"></button>
-            <button class="cell" data-index="5"></button>
-            <button class="cell" data-index="6"></button>
-            <button class="cell" data-index="7"></button>
-            <button class="cell" data-index="8"></button>
-            </div>
+      </div>
+
+      <div class="score-board">
+        <div class="score-card active-score">
+          <span class="score-symbol">O</span>
+
+          <span class="score-label"> Player O </span>
+
+          <span id="score-o">0</span>
         </div>
-        <button class="reset-button">Reset Game</button>
+
+        <div class="score-card">
+          <span class="score-symbol">X</span>
+
+          <span class="score-label"> Player X </span>
+
+          <span id="score-x">0</span>
+        </div>
+
+        <div class="score-card">
+          <span class="score-symbol">–</span>
+
+          <span class="score-label"> Draws </span>
+
+          <span id="score-draw">0</span>
+        </div>
+      </div>
+
+      <div class="turn-indicator">
+        <span>Current Turn</span>
+
+        <strong id="turn-text"> Player O </strong>
+      </div>
+
+      <div class="container">
+        <div class="game">
+          <button class="cell" data-index="0"></button>
+          <button class="cell" data-index="1"></button>
+          <button class="cell" data-index="2"></button>
+
+          <button class="cell" data-index="3"></button>
+          <button class="cell" data-index="4"></button>
+          <button class="cell" data-index="5"></button>
+
+          <button class="cell" data-index="6"></button>
+          <button class="cell" data-index="7"></button>
+          <button class="cell" data-index="8"></button>
+        </div>
+      </div>
+
+      <button class="reset-button">↻ Reset Game</button>
     </main>
 
-    </main>
     <script src="app.js"></script>
-</body>
+  </body>
 </html>
