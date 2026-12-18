@@ -409,12 +409,10 @@ try {
     };
   })()`);
 
-  assert.deepEqual(extras.loadedModules, {
-    engine: true,
-    ai: true,
-    sound: true,
-    storage: true,
-  });
+    assert.equal(extras.loadedModules.engine, true);
+  assert.equal(extras.loadedModules.ai, true);
+  assert.equal(extras.loadedModules.sound, true);
+  assert.equal(extras.loadedModules.storage, true);
   assert.equal(extras.mutedAfterClick, "true");
   assert.equal(extras.statsModalFocusedId, "close-stats-modal");
   assert.equal(extras.focusRestoredToStats, true);
@@ -429,6 +427,65 @@ try {
   assert.equal(extras.cell0AfterCtrl1, "");
   assert.equal(extras.centerAfterCtrlR, "O");
   assert.equal(extras.muteUnchangedOnCtrlM, true);
+
+  // 4b. Control styling, 44px touch targets, theme persistence, and 1366x768 AI vertical fit
+  const styleAudit = await cdp.eval(`(() => {
+    const bodyFont = getComputedStyle(document.body).fontFamily;
+    document.querySelector('#mode-ai-btn').click();
+    const selectors = [
+      '#mode-pvp-btn', '#mode-ai-btn', '#sound-toggle', '#stats-button',
+      '#settings-button', '#series-select', '.pill-btn', '.side-btn',
+      '.reset-button', '#reset-scores-button'
+    ];
+    const controls = selectors.map(sel => {
+      const el = document.querySelector(sel);
+      const cs = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return {
+        sel,
+        h: Math.round(rect.height),
+        w: Math.round(rect.width),
+        appearance: cs.appearance,
+        sameFont: cs.fontFamily === bodyFont,
+      };
+    });
+    const aiVerticalOverflow1366 = document.documentElement.scrollHeight > window.innerHeight;
+    document.querySelector('#mode-pvp-btn').click();
+
+    // First-time default theme check + switch to dark for reload persistence test
+    const lightBg = getComputedStyle(document.body).backgroundColor;
+    document.querySelector('#settings-button').click();
+    document.querySelector('[data-theme-choice="dark"]').click();
+    document.querySelector('#close-settings-modal').click();
+    const darkColorScheme = getComputedStyle(document.documentElement).colorScheme;
+    return { controls, aiVerticalOverflow1366, lightBg, darkColorScheme };
+  })()`);
+
+  await sleep(250);
+  const darkBg = await cdp.eval(`getComputedStyle(document.body).backgroundColor`);
+
+  for (const c of styleAudit.controls) {
+    assert.ok(c.h >= 44, `${c.sel} height ${c.h} < 44`);
+    assert.equal(c.appearance, "none", `${c.sel} appearance=${c.appearance}`);
+    assert.equal(c.sameFont, true, `${c.sel} font mismatch`);
+  }
+  assert.equal(styleAudit.aiVerticalOverflow1366, false, "1366x768 AI mode vertical overflow");
+  assert.equal(styleAudit.lightBg, "rgb(248, 250, 252)");
+  assert.equal(darkBg, "rgb(15, 23, 42)");
+  assert.equal(styleAudit.darkColorScheme, "dark");
+
+  await cdp.send("Page.reload", {});
+  await sleep(400);
+  const persistedThemeAfterReload = await cdp.eval(`(() => {
+    const theme = document.documentElement.getAttribute('data-theme');
+    const bg = getComputedStyle(document.body).backgroundColor;
+    document.querySelector('#settings-button').click();
+    document.querySelector('[data-theme-choice="light"]').click();
+    document.querySelector('#close-settings-modal').click();
+    return { theme, bg };
+  })()`);
+  assert.equal(persistedThemeAfterReload.theme, "dark");
+  assert.equal(persistedThemeAfterReload.bg, "rgb(15, 23, 42)");
   console.log("E2E_FEATURES_PASS");
 
   // 5. All 8 Responsive Viewport Tests
